@@ -20,7 +20,7 @@ jobs:
           key: pio-${{ hashFiles('platformio.ini', 'src/idf_component.yml') }}
       - run: pip install platformio
       - run: tools/build.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: firmware
           path: dist/*.bin
