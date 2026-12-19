@@ -1,0 +1,15 @@
+.pio/
+managed_components/
+host/build/
+host/media/
+*.pyc
+__pycache__/
+secrets.h
+dist/
+logs/
+bridge/data/
+bridge/__pycache__/
+tools/__pycache__/
+.DS_Store
+dependencies.lock
+docs/*.pdf

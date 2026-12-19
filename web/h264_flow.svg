@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="14">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#37474f"/>
+    </marker>
+  </defs>
+  <rect width="900" height="520" rx="10" fill="#ffffff"/>
+  <text x="450" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Шлях кадру в режимі H.264 (власний кодер камери)</text>
+
+  <!-- сенсор -->
+  <rect x="24" y="70" width="150" height="120" rx="10" fill="#1d4f73"/>
+  <circle cx="99" cy="112" r="24" fill="#111" stroke="#777" stroke-width="4"/>
+  <circle cx="99" cy="112" r="9" fill="#2b3b55"/>
+  <text x="99" y="160" text-anchor="middle" font-weight="700" fill="#fff">Сенсор OV3660</text>
+  <text x="99" y="178" text-anchor="middle" font-size="12" fill="#cfe6f7">YUV 4:2:2, 2 байти/точку</text>
+
+  <!-- шина -->
+  <line x1="174" y1="130" x2="246" y2="130" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="210" y="118" text-anchor="middle" font-size="12" fill="#37474f">шина</text>
+  <text x="210" y="152" text-anchor="middle" font-size="12" fill="#37474f">8 МГц</text>
+
+  <!-- PSRAM -->
+  <rect x="250" y="70" width="170" height="120" rx="10" fill="#eef3f8" stroke="#1d4f73" stroke-width="2"/>
+  <text x="335" y="100" text-anchor="middle" font-weight="700" fill="#1d4f73">PSRAM 4 МБ</text>
+  <text x="335" y="122" text-anchor="middle" font-size="12" fill="#333">кадр YUV: 640×480 — 0,6 МБ</text>
+  <text x="335" y="140" text-anchor="middle" font-size="12" fill="#333">320×240 — 0,15 МБ</text>
+  <text x="335" y="158" text-anchor="middle" font-size="12" fill="#333">1 буфер: поки кодер стискає,</text>
+  <text x="335" y="176" text-anchor="middle" font-size="12" fill="#333">датчик не пише (без змагання)</text>
+
+  <line x1="420" y1="130" x2="492" y2="130" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+
+  <!-- кодер -->
+  <rect x="496" y="56" width="200" height="200" rx="10" fill="#2e7d32"/>
+  <text x="596" y="84" text-anchor="middle" font-weight="700" fill="#fff">Кодер H.264</text>
+  <text x="596" y="102" text-anchor="middle" font-size="12" fill="#e8f5e9">ядро 1 ESP32, 240 МГц</text>
+  <g font-size="12" fill="#fff">
+    <text x="510" y="130">• макроблок 16×16 за раз</text>
+    <text x="510" y="150">• не змінився → «пропустити»</text>
+    <text x="510" y="170">  (0 біт — стіни, меблі)</text>
+    <text x="510" y="190">• змінився → різниця</text>
+    <text x="510" y="210">  до попереднього кадру</text>
+    <text x="510" y="230">• новий вміст → заново</text>
+    <text x="510" y="248">• повний кадр кожні N с</text>
+  </g>
+
+  <!-- регулятор -->
+  <rect x="496" y="276" width="200" height="74" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="596" y="300" text-anchor="middle" font-weight="700" fill="#8d6e00">Регулятор потоку</text>
+  <text x="596" y="320" text-anchor="middle" font-size="12" fill="#5d4600">не вміщується в межу →</text>
+  <text x="596" y="338" text-anchor="middle" font-size="12" fill="#5d4600">гірша якість / повний кадр</text>
+  <line x1="596" y1="276" x2="596" y2="258" stroke="#f9a825" stroke-width="3" marker-end="url(#ar)"/>
+
+  <!-- черга -->
+  <line x1="696" y1="130" x2="732" y2="130" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+  <rect x="736" y="70" width="140" height="120" rx="10" fill="#eef3f8" stroke="#1d4f73" stroke-width="2"/>
+  <text x="806" y="100" text-anchor="middle" font-weight="700" fill="#1d4f73">Черга</text>
+  <text x="806" y="120" text-anchor="middle" font-size="12" fill="#333">10 останніх кадрів</text>
+  <text x="806" y="140" text-anchor="middle" font-size="12" fill="#333">відстав клієнт →</text>
+  <text x="806" y="158" text-anchor="middle" font-size="12" fill="#333">чекає повного кадру</text>
+  <text x="806" y="176" text-anchor="middle" font-size="12" fill="#333">(кодер робить одразу)</text>
+
+  <!-- виходи -->
+  <line x1="806" y1="190" x2="806" y2="384" stroke="#37474f" stroke-width="3"/>
+  <line x1="806" y1="384" x2="96" y2="384" stroke="#37474f" stroke-width="3"/>
+  <line x1="96" y1="384" x2="96" y2="410" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+  <line x1="330" y1="384" x2="330" y2="410" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+  <line x1="566" y1="384" x2="566" y2="410" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+  <line x1="806" y1="384" x2="806" y2="410" stroke="#37474f" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="20" y="414" width="152" height="84" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="96" y="440" text-anchor="middle" font-weight="700" fill="#0d47a1">RTSP</text>
+  <text x="96" y="460" text-anchor="middle" font-size="12" fill="#333">stream1 = stream2</text>
+  <text x="96" y="478" text-anchor="middle" font-size="12" fill="#333">RFC 6184, TCP/UDP</text>
+
+  <rect x="248" y="414" width="164" height="84" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="330" y="440" text-anchor="middle" font-weight="700" fill="#0d47a1">ONVIF → Synology</text>
+  <text x="330" y="460" text-anchor="middle" font-size="12" fill="#333">кодек, якість, межа,</text>
+  <text x="330" y="478" text-anchor="middle" font-size="12" fill="#333">GovLength — з регістратора</text>
+
+  <rect x="484" y="414" width="164" height="84" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="566" y="440" text-anchor="middle" font-weight="700" fill="#0d47a1">Браузер</text>
+  <text x="566" y="460" text-anchor="middle" font-size="12" fill="#333">кадри → фрагменти MP4</text>
+  <text x="566" y="478" text-anchor="middle" font-size="12" fill="#333">у сторінці (Media Source)</text>
+
+  <rect x="724" y="414" width="164" height="84" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
+  <text x="806" y="440" text-anchor="middle" font-weight="700" fill="#880e4f">Знімок JPEG</text>
+  <text x="806" y="460" text-anchor="middle" font-size="12" fill="#333">лише на запит: окремо</text>
+  <text x="806" y="478" text-anchor="middle" font-size="12" fill="#333">стискає наступний кадр</text>
+
+  <text x="450" y="370" text-anchor="middle" font-size="12" fill="#b71c1c">Частоту кадрів обмежують шина сенсора (YUV удвічі «важчий» за точку) і час кодера на кадр — видно в «Відео → Кадр/с»</text>
+</svg>

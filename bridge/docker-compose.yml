@@ -1,0 +1,14 @@
+# Synology: «Container Manager» → «Проєкт» → «Створити» → ця папка.  Linux із Docker: docker compose up -d --build
+services:
+  bridge:
+    build: .
+    image: ipcam-bridge
+    container_name: ipcam-bridge
+    network_mode: host      # сторінка 8090, потоки 8554, ONVIF 8101… доступні в мережі без прокидання портів; працює пошук камер
+    restart: always         # після перезавантаження сервера запускається сам
+    init: true
+    volumes:
+      - .:/app              # програма й data/config.json (камери, паролі) — у цій папці
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 600" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="14">
+  <rect width="780" height="600" rx="10" fill="#ffffff"/>
+  <text x="390" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#111">Мікрофон INMP441 → ESP32-CAM (AI-Thinker)</text>
+
+  <!-- ESP32-CAM -->
+  <rect x="430" y="70" width="260" height="400" rx="8" fill="#1d4f73" stroke="#0e2f46" stroke-width="2"/>
+  <rect x="470" y="76" width="180" height="28" rx="3" fill="#2b6a96"/>
+  <text x="560" y="95" text-anchor="middle" font-size="12" fill="#cfe6f7">антена Wi-Fi</text>
+  <circle cx="560" cy="185" r="44" fill="#111" stroke="#666" stroke-width="5"/>
+  <circle cx="560" cy="185" r="18" fill="#2b3b55"/>
+  <circle cx="553" cy="178" r="5" fill="#8fb3e0" opacity=".7"/>
+  <text x="560" y="250" text-anchor="middle" font-size="12" fill="#cfe6f7">камера OV3660</text>
+  <!-- ліхтарик -->
+  <rect x="546" y="292" width="28" height="22" rx="3" fill="#fffbe6" stroke="#f5b041" stroke-width="2"/>
+  <circle cx="560" cy="303" r="16" fill="#ffd84d" opacity=".25"/>
+  <text x="560" y="334" text-anchor="middle" font-size="12" fill="#ffe28a">ліхтарик (IO4)</text>
+  <text x="560" y="390" text-anchor="middle" font-size="12" fill="#cfe6f7">на звороті: червоний</text>
+  <text x="560" y="406" text-anchor="middle" font-size="12" fill="#cfe6f7">світлодіод стану (IO33)</text>
+  <text x="560" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">ESP32-CAM</text>
+
+  <!-- лівий ряд виводів -->
+  <g font-size="13" fill="#fff">
+    <circle cx="448" cy="140" r="7" fill="#d4af37"/><text x="462" y="145">5V</text>
+    <circle cx="448" cy="180" r="7" fill="#d4af37"/><text x="462" y="185" font-weight="700">GND</text>
+    <circle cx="448" cy="220" r="7" fill="#d4af37"/><text x="462" y="225" fill="#9fb3c4">IO12 ✕</text>
+    <circle cx="448" cy="260" r="7" fill="#d4af37"/><text x="462" y="265" font-weight="700">IO13</text>
+    <circle cx="448" cy="300" r="7" fill="#d4af37"/><text x="462" y="305" font-weight="700">IO15</text>
+    <circle cx="448" cy="340" r="7" fill="#d4af37"/><text x="462" y="345" font-weight="700">IO14</text>
+    <circle cx="448" cy="380" r="7" fill="#d4af37"/><text x="462" y="385">IO2</text>
+    <circle cx="448" cy="420" r="7" fill="#d4af37"/><text x="462" y="425" fill="#ffe28a">IO4</text>
+  </g>
+  <!-- правий ряд виводів -->
+  <g font-size="13" fill="#fff" text-anchor="end">
+    <circle cx="672" cy="140" r="7" fill="#d4af37"/><text x="658" y="145" font-weight="700">3V3</text>
+    <circle cx="672" cy="180" r="7" fill="#d4af37"/><text x="658" y="185">IO16</text>
+    <circle cx="672" cy="220" r="7" fill="#d4af37"/><text x="658" y="225">IO0</text>
+    <circle cx="672" cy="260" r="7" fill="#d4af37"/><text x="658" y="265">GND</text>
+    <circle cx="672" cy="300" r="7" fill="#d4af37"/><text x="658" y="305">VCC</text>
+    <circle cx="672" cy="340" r="7" fill="#d4af37"/><text x="658" y="345">U0R</text>
+    <circle cx="672" cy="380" r="7" fill="#d4af37"/><text x="658" y="385">U0T</text>
+    <circle cx="672" cy="420" r="7" fill="#d4af37"/><text x="658" y="425">GND</text>
+  </g>
+
+  <!-- INMP441 -->
+  <rect x="50" y="170" width="180" height="210" rx="10" fill="#4a2d7a" stroke="#2c1a4b" stroke-width="2"/>
+  <circle cx="110" cy="275" r="34" fill="#c0c0c0" stroke="#888" stroke-width="3"/>
+  <circle cx="110" cy="275" r="6" fill="#333"/>
+  <text x="110" y="330" text-anchor="middle" font-size="12" fill="#e5dcf5">INMP441</text>
+  <text x="110" y="346" text-anchor="middle" font-size="11" fill="#e5dcf5">мікрофон I2S</text>
+  <g font-size="13" fill="#fff" text-anchor="end" font-weight="700">
+    <circle cx="216" cy="200" r="7" fill="#d4af37"/><text x="202" y="205">VDD</text>
+    <circle cx="216" cy="230" r="7" fill="#d4af37"/><text x="202" y="235">GND</text>
+    <circle cx="216" cy="260" r="7" fill="#d4af37"/><text x="202" y="265">L/R</text>
+    <circle cx="216" cy="290" r="7" fill="#d4af37"/><text x="202" y="295">SD</text>
+    <circle cx="216" cy="320" r="7" fill="#d4af37"/><text x="202" y="325">WS</text>
+    <circle cx="216" cy="350" r="7" fill="#d4af37"/><text x="202" y="355">SCK</text>
+  </g>
+
+  <!-- дроти -->
+  <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polyline points="223,200 262,200 262,54 716,54 716,140 679,140" stroke="#d62828"/>
+    <polyline points="223,230 300,230 300,180 441,180" stroke="#222"/>
+    <polyline points="223,260 250,260 250,230" stroke="#222" stroke-dasharray="7 5"/>
+    <polyline points="223,290 340,290 340,260 441,260" stroke="#1f77d0"/>
+    <polyline points="223,320 360,320 360,300 441,300" stroke="#2a9d3a"/>
+    <polyline points="223,350 380,350 380,340 441,340" stroke="#e08a00"/>
+  </g>
+  <circle cx="250" cy="230" r="5" fill="#222"/>
+
+  <!-- підписи дротів -->
+  <g font-size="12" fill="#333">
+    <text x="300" y="48">VDD → 3V3 (лише 3,3 В!)</text>
+    <text x="310" y="174">GND → GND</text>
+    <text x="232" y="282" fill="#555">L/R → GND</text>
+  </g>
+
+  <!-- легенда і примітки -->
+  <g font-size="13" fill="#222">
+    <line x1="50" y1="500" x2="80" y2="500" stroke="#d62828" stroke-width="4"/><text x="88" y="505">VDD → 3V3</text>
+    <line x1="200" y1="500" x2="230" y2="500" stroke="#222" stroke-width="4"/><text x="238" y="505">GND і L/R → GND</text>
+    <line x1="390" y1="500" x2="420" y2="500" stroke="#1f77d0" stroke-width="4"/><text x="428" y="505">SD → IO13</text>
+    <line x1="530" y1="500" x2="560" y2="500" stroke="#2a9d3a" stroke-width="4"/><text x="568" y="505">WS → IO15</text>
+    <line x1="660" y1="500" x2="690" y2="500" stroke="#e08a00" stroke-width="4"/><text x="698" y="505">SCK → IO14</text>
+  </g>
+  <g font-size="12.5" fill="#444">
+    <text x="50" y="535">Назви виводів надруковані на звороті плати біля кожного контакту — з'єднуйте за назвами, а не за місцем на малюнку.</text>
+    <text x="50" y="555">IO12 ✕ — не займати: «1» на ньому під час запуску не дає платі стартувати. IO4 — ліхтарик (білий світлодіод).</text>
+    <text x="50" y="575">Дроти до мікрофона — якомога коротші (до 10–15 см). L/R на 3V3 замість GND — правий канал (вибрати в меню «Звук»).</text>
+  </g>
+</svg>

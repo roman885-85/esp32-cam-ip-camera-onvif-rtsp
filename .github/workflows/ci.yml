@@ -1,0 +1,38 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini', 'src/idf_component.yml') }}
+      - run: pip install platformio
+      - run: tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/*.bin
+  tests:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: brew install ffmpeg && pip install pillow
+      - run: git clone --depth 1 -b v1.7.18 https://github.com/DaveGamble/cJSON ../cJSON
+      - run: CJSON=../cJSON python3 tools/test.py "$RUNNER_TEMP/ipcam"
+      - if: failure()
+        run: tail -n 40 "$RUNNER_TEMP"/ipcam/*.log

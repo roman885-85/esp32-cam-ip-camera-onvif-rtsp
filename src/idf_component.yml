@@ -1,0 +1,9 @@
+dependencies:
+  idf: ">=5.1"
+  # драйвер камери — власна копія 2.2.0 з постійним буфером DMA (components/esp32-camera/driver/cam_hal.c,
+  # «IP-камера (esp23cam)»): інакше зміна MJPEG <-> H.264 дробила внутрішню пам'ять
+  espressif/esp32-camera:
+    version: "^2.0.0"
+    override_path: "../components/esp32-camera"
+  espressif/mdns: "1.15.1"
+  espressif/esp_audio_codec: "2.7.0"

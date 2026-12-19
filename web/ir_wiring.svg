@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="14">
+  <rect width="780" height="560" rx="10" fill="#ffffff"/>
+  <text x="390" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#111">ІЧ-підсвітка замість ліхтарика → ESP32-CAM (AI-Thinker)</text>
+
+  <!-- ESP32-CAM -->
+  <rect x="30" y="70" width="200" height="300" rx="8" fill="#1d4f73" stroke="#0e2f46" stroke-width="2"/>
+  <circle cx="130" cy="150" r="38" fill="#111" stroke="#666" stroke-width="5"/>
+  <circle cx="130" cy="150" r="15" fill="#2b3b55"/>
+  <text x="130" y="210" text-anchor="middle" font-size="12" fill="#cfe6f7">OV3660, об'єктив</text>
+  <text x="130" y="226" text-anchor="middle" font-size="12" fill="#ffd28a">без ІЧ-фільтра (NoIR)</text>
+  <text x="130" y="355" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">ESP32-CAM</text>
+  <g font-size="13" fill="#fff">
+    <circle cx="212" cy="260" r="7" fill="#d4af37"/><text x="160" y="265">5V</text>
+    <circle cx="212" cy="290" r="7" fill="#d4af37"/><text x="152" y="295">GND</text>
+    <circle cx="212" cy="320" r="7" fill="#d4af37"/><text x="156" y="325">IO4</text>
+  </g>
+
+  <!-- 100 Ом -->
+  <line x1="219" y1="320" x2="268" y2="320" stroke="#e67e22" stroke-width="4"/>
+  <rect x="268" y="310" width="46" height="20" rx="3" fill="#f6e7c8" stroke="#8a6d3b"/>
+  <text x="291" y="345" text-anchor="middle" font-size="12" fill="#333">100 Ом</text>
+  <line x1="314" y1="320" x2="372" y2="320" stroke="#e67e22" stroke-width="4"/>
+
+  <!-- MOSFET -->
+  <rect x="372" y="250" width="130" height="120" rx="8" fill="#2d2d2d" stroke="#000" stroke-width="2"/>
+  <text x="437" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">MOSFET</text>
+  <text x="437" y="292" text-anchor="middle" font-size="11" fill="#ddd">N-канал, логічний</text>
+  <text x="437" y="306" text-anchor="middle" font-size="11" fill="#ddd">рівень (3,3 В)</text>
+  <g font-size="13" font-weight="700" fill="#fff">
+    <text x="380" y="325">G</text><text x="484" y="265">D</text><text x="380" y="362">S</text>
+  </g>
+  <!-- 100 кОм G–S -->
+  <line x1="350" y1="320" x2="350" y2="336" stroke="#e67e22" stroke-width="3"/>
+  <rect x="340" y="336" width="20" height="40" rx="3" fill="#f6e7c8" stroke="#8a6d3b"/>
+  <line x1="350" y1="376" x2="350" y2="400" stroke="#111" stroke-width="3"/>
+  <text x="335" y="395" text-anchor="end" font-size="12" fill="#333">100 кОм</text>
+  <line x1="392" y1="370" x2="392" y2="400" stroke="#111" stroke-width="4"/>
+
+  <!-- спільний мінус -->
+  <line x1="219" y1="290" x2="250" y2="290" stroke="#111" stroke-width="4"/>
+  <line x1="250" y1="290" x2="250" y2="400" stroke="#111" stroke-width="4"/>
+  <line x1="250" y1="400" x2="690" y2="400" stroke="#111" stroke-width="4"/>
+  <text x="470" y="420" text-anchor="middle" font-size="12" fill="#111">спільний мінус (GND) — обов'язково</text>
+
+  <!-- ІЧ-підсвітка -->
+  <rect x="560" y="70" width="190" height="150" rx="10" fill="#3a1f2e" stroke="#1d0f17" stroke-width="2"/>
+  <g fill="#7b2d4f" stroke="#c0396b" stroke-width="2">
+    <circle cx="610" cy="115" r="13"/><circle cx="655" cy="115" r="13"/><circle cx="700" cy="115" r="13"/>
+    <circle cx="610" cy="160" r="13"/><circle cx="655" cy="160" r="13"/><circle cx="700" cy="160" r="13"/>
+  </g>
+  <text x="655" y="205" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">ІЧ-підсвітка 850 нм</text>
+  <g font-size="14" font-weight="700" fill="#fff">
+    <circle cx="590" cy="232" r="7" fill="#d4af37"/><text x="574" y="256" fill="#111">−</text>
+    <circle cx="720" cy="232" r="7" fill="#d4af37"/><text x="714" y="256" fill="#c0392b">+</text>
+  </g>
+  <!-- D → мінус підсвітки -->
+  <line x1="502" y1="260" x2="590" y2="260" stroke="#8e44ad" stroke-width="4"/>
+  <line x1="590" y1="260" x2="590" y2="239" stroke="#8e44ad" stroke-width="4"/>
+
+  <!-- Блок живлення -->
+  <rect x="610" y="300" width="140" height="80" rx="8" fill="#eceff1" stroke="#607d8b" stroke-width="2"/>
+  <text x="680" y="327" text-anchor="middle" font-size="13" font-weight="700" fill="#263238">Блок живлення</text>
+  <text x="680" y="345" text-anchor="middle" font-size="12" fill="#263238">12 В (як у підсвітки)</text>
+  <g font-size="14" font-weight="700">
+    <circle cx="630" cy="372" r="7" fill="#d4af37"/><text x="642" y="377" fill="#111">−</text>
+    <circle cx="730" cy="372" r="7" fill="#d4af37"/><text x="710" y="377" fill="#c0392b">+</text>
+  </g>
+  <line x1="730" y1="365" x2="730" y2="290" stroke="#c0392b" stroke-width="4"/>
+  <line x1="730" y1="290" x2="760" y2="290" stroke="#c0392b" stroke-width="4"/>
+  <line x1="760" y1="290" x2="760" y2="232" stroke="#c0392b" stroke-width="4"/>
+  <line x1="760" y1="232" x2="727" y2="232" stroke="#c0392b" stroke-width="4"/>
+  <line x1="630" y1="379" x2="630" y2="400" stroke="#111" stroke-width="4"/>
+
+  <!-- 5V камери -->
+  <line x1="219" y1="260" x2="232" y2="260" stroke="#c0392b" stroke-width="4"/>
+  <text x="236" y="257" font-size="11.5" fill="#c0392b">+5 В окремо, ≥ 1 А</text>
+  <text x="236" y="272" font-size="11.5" fill="#c0392b">(або 12→5 В)</text>
+
+  <!-- Примітки -->
+  <g font-size="12.5" fill="#333">
+    <text x="30" y="456">• MOSFET: AO3400, IRLZ44N, IRLB8721 або готовий модуль D4184 — логічного рівня, відкривається від 3,3 В.</text>
+    <text x="30" y="475">• Білий світлодіод плати висить на тому самому IO4 — випаяйте його, щоб не світив разом з ІЧ.</text>
+    <text x="30" y="494">• Готова плата ІЧ-підсвітки для камер має свій фоторезистор — закрийте або замкніть його: керує камера.</text>
+    <text x="30" y="513">• Звичайний об'єктив ESP32-CAM має ІЧ-фільтр і майже не бачить 850 нм — потрібен об'єктив NoIR.</text>
+    <text x="30" y="532">• 940 нм не світиться червоним, але сенсор бачить його приблизно втричі гірше, ніж 850 нм.</text>
+  </g>
+</svg>

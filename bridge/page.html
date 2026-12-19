@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Міст IP-камер</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234aa3ff'/%3E%3Cpath d='M4 15V9m16 6V9M4 11c5 0 4 5 8 5s3-5 8-5' stroke='%2306121f' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f141b;--pan:#17202b;--pan2:#1e2935;--ln:#2b3846;--tx:#e6edf5;--mu:#8fa1b3;--ac:#4aa3ff;--ok:#3ccf7a;--wa:#ffb547;--er:#ff5a5a;--r:10px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hidden{display:none!important}.muted{color:var(--mu)}.err{color:var(--er);min-height:1.3em;margin:10px 0 0}.good{color:var(--ok)}.warn{color:var(--wa)}
+h1{font-size:20px;margin:0 0 14px}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:18px 0 8px}
+button{background:var(--pan2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--ac)}button.primary{background:var(--ac);border-color:var(--ac);color:#06121f;font-weight:600}
+button.danger{border-color:#6b2a2a;color:#ffb0b0}button.small{padding:3px 9px;font-size:12px}a.btn{display:inline-block;background:var(--pan2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:3px 9px;font-size:12px;text-decoration:none}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select{background:#0c1117;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:inherit;width:100%;min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--ac)}input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac);flex:none}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:var(--r);padding:16px 18px;margin:0 0 16px}
+.gate .card{width:min(420px,94vw)}.gate label{display:block;margin:0 0 12px}.gate label span{display:block;margin-bottom:5px;color:var(--mu)}.gate button{width:100%;padding:10px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:9px 16px;background:var(--pan);border-bottom:1px solid var(--ln)}
+header b{font-size:15px}header .muted{font-size:12px}.grow{flex:1}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;justify-content:center}
+nav button{border-radius:999px;background:none;border-color:transparent;color:var(--mu);padding:8px 16px;white-space:nowrap}nav button.on{background:#24384f;color:#fff;border-color:#35506d}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:16px;align-items:start}.grid .card{margin:0;padding:0;overflow:hidden}
+.pic{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;padding:0;position:relative}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}.pic span{padding:0 20px}
+.in{padding:13px 16px 15px}.ttl{display:flex;gap:10px;align-items:baseline;justify-content:space-between}.ttl b{font-size:16px;overflow-wrap:anywhere}
+.st{white-space:nowrap;font-size:13px}.st i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mu);margin-right:6px}
+.st.ok i{background:var(--ok)}.st.bad i{background:var(--er)}.st.wait i{background:var(--wa)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:13px}.kv dt{color:var(--mu)}.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+code{background:#0c1117;border:1px solid var(--ln);border-radius:6px;padding:1px 6px;font-size:12.5px;overflow-wrap:anywhere;user-select:all}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+dialog{background:var(--pan);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:20px;width:min(560px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:#000a}
+.f{display:grid;grid-template-columns:170px 1fr;gap:10px 14px;align-items:center}.f>span{color:var(--mu)}.f small{grid-column:2;margin-top:-6px;color:var(--mu)}
+.sw{display:flex;gap:10px;align-items:center}
+summary{cursor:pointer;margin:14px 0 10px;color:var(--ac)}
+.found{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln)}
+ol{padding-left:20px;margin:8px 0}li{margin:6px 0}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:70vh;overflow:auto}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:500}.scroll{overflow-x:auto}
+@media(max-width:560px){.f{grid-template-columns:1fr;gap:5px}.f>small{grid-column:1;margin:0}.f>span{margin-top:8px}nav{justify-content:flex-start}}
+</style></head><body>
+<div id="gate" class="gate hidden"><form class="card" id="gateForm">
+  <h1 id="gateT">Міст IP-камер</h1><p class="muted" id="gateP"></p>
+  <label><span>Користувач</span><input id="gU" autocomplete="username" value="admin" required></label>
+  <label><span>Пароль</span><input id="gP" type="password" required></label>
+  <label id="gP2w"><span>Повторіть пароль</span><input id="gP2" type="password" autocomplete="new-password"></label>
+  <button class="primary" id="gateB">Увійти</button><p class="err" id="gateE" role="alert"></p></form></div>
+<div id="app" class="hidden">
+<header><b>Міст IP-камер</b><span class="muted" id="hdr"></span><span class="grow"></span><button class="small" id="out">Вийти</button></header>
+<nav id="nav"><button data-t="cams" class="on">Камери</button><button data-t="help">Підключення регістратора</button><button data-t="log">Журнал</button><button data-t="sys">Налаштування</button></nav>
+<main>
+<section id="t-cams"><div class="act" style="margin:0 0 14px"><button class="primary" id="add">Додати камеру</button><button id="disc">Знайти камери в мережі</button></div>
+  <div class="card hidden" id="foundBox"></div><div class="grid" id="grid"></div>
+  <div class="card hidden" id="empty"><h2>Камер ще немає</h2><p>Натисніть «Знайти камери в мережі» або «Додати камеру» й введіть адресу та пароль камери. Міст одразу почне приймати її потік.</p></div></section>
+<section id="t-help" class="hidden">
+  <div class="card"><h2>Адреси для регістраторів</h2><div class="scroll"><table><thead><tr><th>Камера</th><th>Потік RTSP (H.264 + звук)</th><th>ONVIF: адреса і порт</th></tr></thead><tbody id="urls"></tbody></table></div>
+    <p class="muted">Користувач і пароль — ті самі, що в самої камери.</p></div>
+  <div class="card"><h2>Hikvision та інші регістратори (протокол ONVIF)</h2><ol>
+    <li>Додайте IP-камеру: протокол <b>ONVIF</b>, адреса <code class="host"></code> (це міст, не камера).</li>
+    <li>Порт керування — з таблиці вище, у кожної камери він свій.</li>
+    <li>Користувач і пароль — від камери. Транспорт — TCP або «авто».</li>
+    <li>Якщо камера вже є в регістраторі за власною адресою, змініть у ній адресу й порт: відео піде з моста, а Wi-Fi камери передаватиме його лише раз — кадрів буде більше.</li></ol></div>
+  <div class="card"><h2>Synology Surveillance Station</h2><ol>
+    <li>У самій камері: «Мережа» → «Міст» → увімкнути, адреса моста <code class="host"></code>, у «Регістратори за перенаправленням» — адреса Synology.</li>
+    <li>У Synology камера лишається зі своєю адресою (марка ONVIF). Натисніть «Завантажити конфігурацію», відеоформат <b>H.264</b>, аудіо <b>G.711</b>.</li>
+    <li>Так Synology і далі керує зображенням камери, а відео зі звуком бере з моста. Міст зупинено — камера сама дає потік напряму.</li></ol></div>
+  <div class="card"><h2>VLC та інші програми</h2><p>Відкрийте адресу RTSP із таблиці. Програма запитає користувача й пароль камери.</p></div></section>
+<section id="t-log" class="hidden"><div class="card"><pre id="log" tabindex="0"></pre></div></section>
+<section id="t-sys" class="hidden"><div class="card"><h2>Пароль сторінки моста</h2><form id="pwF" class="f">
+  <span>Користувач</span><input id="pU" autocomplete="username" required><span>Теперішній пароль</span><input id="pO" type="password" autocomplete="current-password" required>
+  <span>Новий пароль</span><input id="pN" type="password" autocomplete="new-password" minlength="8" required><span>Повторіть</span><input id="pR" type="password" autocomplete="new-password" required>
+  <span></span><div><button class="primary">Змінити</button> <span id="pE" role="status"></span></div></form></div>
+  <div class="card"><h2>Про міст</h2><dl class="kv" id="about"></dl>
+    <h2 style="margin-top:18px">Оновлення</h2><p id="updT" role="status"></p><div class="act"><button class="primary hidden" id="updI"></button><button id="updC">Перевірити на GitHub</button>
+    <a class="btn hidden" id="updP" target="_blank" rel="noopener">Опис випуску</a></div></div></section>
+</main></div>
+<dialog id="dlg"><form id="camF"><h2 id="dT"></h2><div class="f">
+  <span>Адреса камери</span><input name="host" required placeholder="192.168.1.20" autocomplete="off">
+  <span>Назва</span><input name="name" maxlength="48" placeholder="Вхід" autocomplete="off">
+  <span>Користувач камери</span><input name="user" required autocomplete="off">
+  <span>Пароль камери</span><input name="pass" type="password" autocomplete="new-password"><small id="passH"></small>
+  <span>Камера увімкнена</span><label class="sw"><input name="on" type="checkbox"></label></div>
+  <details><summary>Якість і додаткові налаштування</summary><div class="f">
+  <span>Стиснення H.264</span><input name="crf" type="number" min="16" max="35"><small>Менше — краща картинка й більший потік. Типово 23.</small>
+  <span>Межа потоку, кбіт/с</span><input name="maxrate" type="number" min="0" max="50000"><small>0 — без межі.</small>
+  <span>Висота кадру</span><select name="height"><option value="0">як у камери</option><option value="1080">до 1080</option><option value="720">до 720</option><option value="480">до 480</option></select>
+  <span>Швидкість кодування</span><select name="preset"></select><small>Швидше — менше навантажує сервер, але потік більший.</small>
+  <span>Ключовий кадр, с</span><input name="gop" type="number" min="1" max="10">
+  <span>Згладжувати тремтіння</span><label class="sw"><input name="denoise" type="checkbox"><span class="muted">рівні ділянки спокійні, потік менший</span></label>
+  <span>Звук</span><label class="sw"><input name="audio" type="checkbox"></label>
+  <span>Вхід ONVIF на мосту</span><label class="sw"><input name="onvif" type="checkbox"><span class="muted">для Hikvision та інших</span></label>
+  <span>Порт RTSP камери</span><input name="rtsp_port" type="number" min="1" max="65535"><span>Порт веб-меню камери</span><input name="http_port" type="number" min="1" max="65535">
+  <span>Потік камери</span><input name="path" autocomplete="off"></div></details>
+  <p id="dE" class="err" role="alert"></p>
+  <div class="act"><button class="primary" id="dS">Зберегти</button><button type="button" id="dP">Перевірити зв’язок</button><button type="button" id="dC">Скасувати</button></div></form></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let S=null,timer=0,edit=null,tab='cams';
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='class'?e.className=a[x]:x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):e.setAttribute(x,a[x]);for(const c of k)if(c!=null)e.append(c);return e};
+async function api(p,d){
+  const r=await fetch(p,d===undefined?{}:{method:'POST',headers:{'X-Requested-With':'ipcam-bridge','Content-Type':'application/json'},body:JSON.stringify(d)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){gate(false);throw Error('Потрібен вхід')}
+  if(!r.ok)throw Error(j.err||'Помилка '+r.status);return j}
+function gate(setup){clearTimeout(timer);S=null;$('#app').classList.add('hidden');$('#gate').classList.remove('hidden');$('#gate').dataset.setup=setup?'1':'';
+  $('#gateT').textContent=setup?'Перший запуск моста':'Міст IP-камер';$('#gateP').textContent=setup?'Придумайте пароль для цієї сторінки: щонайменше 8 знаків.':'Увійдіть, щоб керувати камерами моста.';
+  $('#gP2w').classList.toggle('hidden',!setup);$('#gP').autocomplete=setup?'new-password':'current-password';$('#gateB').textContent=setup?'Зберегти й продовжити':'Увійти';if($('#dlg').open)$('#dlg').close()}
+$('#gateForm').onsubmit=async e=>{e.preventDefault();const s=!!$('#gate').dataset.setup;$('#gateE').textContent='';
+  if(s&&$('#gP').value!==$('#gP2').value){$('#gateE').textContent='Паролі не збігаються';return}
+  $('#gateB').disabled=true;try{await api(s?'/api/setup':'/api/login',{user:$('#gU').value.trim(),pass:$('#gP').value});$('#gP').value=$('#gP2').value='';enter()}catch(x){$('#gateE').textContent=x.message}$('#gateB').disabled=false};
+async function enter(){$('#gate').classList.add('hidden');$('#app').classList.remove('hidden');await poll();
+  const m=location.hash.match(/^#add=([^&]+)(?:&name=(.*))?$/);if(m&&S){history.replaceState(null,'','/');const h=decodeURIComponent(m[1]);const c=S.cams.find(c=>c.host===h||c.ip===h);openCam(c||{host:h,name:m[2]?decodeURIComponent(m[2]):''})}}
+const ST={ok:['ok','працює'],connect:['wait','з’єднуюсь…'],noconn:['bad','немає зв’язку'],auth:['bad','невірний пароль'],off:['','вимкнено']};
+const mbit=k=>k>=1000?(k/1000).toFixed(1).replace('.',',')+' Мбіт/с':k+' кбіт/с';
+const dur=s=>{const d=s/86400|0,h=s/3600%24|0,m=s/60%60|0;return d?d+' д '+h+' год':h?h+' год '+m+' хв':m?m+' хв':s+' с'};
+async function poll(){clearTimeout(timer);try{S=await api('/api/state');render()}catch(e){if(!S)return;$('#hdr').textContent='немає зв’язку з мостом';$('#hdr').className='warn'}timer=setTimeout(poll,document.hidden?15000:3000)}
+function render(){
+  const ok=S.cams.filter(c=>c.state==='ok').length,n=S.cams.length;$('#hdr').className='muted';
+  $('#hdr').textContent=(n?`працює ${ok} з ${n}`:'камер немає')+(S.load!=null?` · процесор сервера ${S.load} %`:'');
+  $('#empty').classList.toggle('hidden',n>0);const g=$('#grid');
+  for(const x of [...g.children])if(!S.cams.some(c=>c.id===x.id))x.remove();
+  for(const c of S.cams){let e=document.getElementById(c.id);if(!e){e=card(c);g.append(e)}fill(e,c)}
+  $$('.host').forEach(x=>{if(x.textContent!==S.lan)x.textContent=S.lan});
+  const sig=JSON.stringify(S.cams.map(c=>[c.id,c.name,c.rtsp,c.onvif,c.onvif_port]));if($('#urls').dataset.sig!==sig){$('#urls').dataset.sig=sig;
+    $('#urls').replaceChildren(...S.cams.map(c=>el('tr',{},el('td',{},c.name),el('td',{},el('code',{},c.rtsp)),el('td',{},c.onvif?el('code',{},S.lan):'вимкнено',c.onvif?' порт ':'',c.onvif?el('code',{},String(c.onvif_port)):''))))}
+  if(document.activeElement!==$('#pU')&&!$('#pU').value)$('#pU').value=S.user;
+  kv($('#about'),[['Версія',S.ver],['Працює',dur(S.up)],['Порт потоків RTSP',S.rtsp_port],['Ядер процесора',S.cores]]);
+  upd(S.upd);
+  if(tab==='log')api('/api/log').then(j=>{const p=$('#log'),end=p.scrollHeight-p.scrollTop-p.clientHeight<40;p.textContent=j.log.join('\n');if(end)p.scrollTop=p.scrollHeight}).catch(()=>{})}
+function upd(u){if(!u||upd.busy)return;const v='Зараз працює версія '+S.ver+'.';$('#updT').className=u.err?'warn':'';
+  $('#updT').textContent=u.err?`Не вдалося перевірити: ${u.err}. ${v}`:u.newer?`Є нова версія моста ${u.latest}. ${v}`:u.latest?`${v} Вона остання.`:`${v} Нові версії міст перевіряє раз на добу.`;
+  $('#updI').textContent='Оновити міст до '+u.latest;$('#updI').classList.toggle('hidden',!u.newer);$('#updP').href=u.page;$('#updP').classList.toggle('hidden',!u.latest);
+  $('#nav [data-t=sys]').textContent='Налаштування'+(u.newer?' · є оновлення':'')}
+function kv(d,rows){const s=JSON.stringify(rows);if(d.dataset.s===s)return;d.dataset.s=s;d.replaceChildren(...rows.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},String(b))]))}
+function card(c){return el('article',{class:'card',id:c.id},el('div',{class:'pic'},el('span',{},'')),el('div',{class:'in'},el('div',{class:'ttl'},el('b'),el('span',{class:'st'},el('i'),el('span'))),el('dl',{class:'kv'}),
+  el('div',{class:'act'},el('button',{class:'small',onclick:()=>openCam(S.cams.find(x=>x.id===c.id))},'Налаштувати'),el('a',{class:'small btn',href:'http://'+(S.host.includes(':')?'['+S.host+']':S.host)+':'+c.onvif_port+'/',target:'_blank',rel:'noopener',title:'Веб-меню самої камери через міст; вхід — користувач і пароль камери'},'Меню камери'),el('button',{class:'small',onclick:e=>act(e,'/api/cam/restart',{id:c.id})},'Перезапустити потік'),
+  el('button',{class:'small tgl',onclick:e=>act(e,'/api/cam',{id:c.id,on:!S.cams.find(x=>x.id===c.id).on})},''),el('button',{class:'small danger',onclick:e=>{if(confirm('Прибрати камеру «'+S.cams.find(x=>x.id===c.id).name+'» з моста? Сама камера не зміниться.'))act(e,'/api/cam/delete',{id:c.id})}},'Прибрати'))))}
+async function act(e,p,d){const b=e.currentTarget;b.disabled=true;try{await api(p,d)}catch(x){alert(x.message)}b.disabled=false;poll()}
+function fill(e,c){const [k,t]=ST[c.state]||['',c.state];e.querySelector('.ttl b').textContent=c.name;const s=e.querySelector('.st');s.className='st '+k;s.lastChild.textContent=t;
+  e.querySelector('.tgl').textContent=c.on?'Вимкнути':'Увімкнути';
+  kv(e.querySelector('.kv'),[['Камера',c.host],...(c.state==='ok'?[['Потік',`${c.fps.toFixed(1).replace('.',',')} кадр/с · ${mbit(c.kbps)} · звук ${c.has_audio?'є':'немає'}`],['Без перерви',dur(c.up)+(c.restarts?` · перезапусків ${c.restarts}`:'')]]:c.err?[['Причина',c.err]]:[]),
+    ...(c.cpu!=null&&c.state==='ok'?[['Процесор',c.cpu+' % одного ядра']]:[]),['Глядачі',c.clients.length?c.clients.map(x=>x.ip+(x.via_cam?' (через камеру)':'')).join(', '):'немає'],['Адреса RTSP',c.rtsp]]);
+  const p=e.querySelector('.pic');if(c.state!=='ok'){p.dataset.t=0;const m=c.state==='off'?'Камеру вимкнено на мосту':c.state==='auth'?'Відкрийте «Налаштувати» і введіть пароль камери':'Чекаю на потік камери';if(p.textContent!==m)p.replaceChildren(el('span',{},m))}
+  else if(!document.hidden&&tab==='cams'&&Date.now()-(+p.dataset.t||0)>15000){p.dataset.t=Date.now();const i=new Image();i.alt='Кадр: '+c.name;i.onload=()=>p.replaceChildren(i);i.src='/api/snap?id='+c.id+'&t='+Date.now()}}
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+t));poll()};
+const F=$('#camF').elements,DEF={user:'admin',on:true,crf:23,maxrate:8000,height:0,preset:'veryfast',gop:2,denoise:true,audio:true,onvif:true,rtsp_port:554,http_port:80,path:'stream1',host:'',name:''};
+function openCam(c){edit=c.id||null;if(!F.preset.options.length)S.presets.forEach(p=>F.preset.add(new Option(p,p)));const v={...DEF,...c};for(const k in DEF)F[k].type==='checkbox'?F[k].checked=v[k]:F[k].value=v[k];
+  F.pass.value='';F.pass.required=!edit;$('#passH').textContent=edit?'Порожньо — лишити теперішній.':'Той самий, з яким ви входите в меню камери.';$('#dT').textContent=edit?'Камера «'+c.name+'»':'Нова камера';$('#dE').textContent='';$('#dlg').showModal();(edit||!v.host?F.host:F.pass).focus()}
+function data(){const d={};if(edit)d.id=edit;for(const k in DEF)d[k]=F[k].type==='checkbox'?F[k].checked:F[k].type==='number'||k==='height'?+F[k].value:F[k].value.trim();if(F.pass.value)d.pass=F.pass.value;return d}
+const msg=(t,c)=>{$('#dE').textContent=t;$('#dE').className=c||'err'};
+$('#camF').onsubmit=async e=>{e.preventDefault();$('#dS').disabled=true;msg('');try{await api('/api/cam',data());F.pass.value='';$('#dlg').close();$('#foundBox').classList.add('hidden');poll()}catch(x){msg(x.message)}$('#dS').disabled=false};
+$('#dP').onclick=async()=>{if(!$('#camF').reportValidity())return;$('#dP').disabled=true;msg('Перевіряю…','muted');try{const r=await api('/api/probe',data());r.ok?msg(`Зв’язок є: ${r.video}, звук ${r.audio?'є':'немає'}`,'good'):msg(r.err)}catch(x){msg(x.message)}$('#dP').disabled=false};
+$('#dC').onclick=()=>$('#dlg').close();$('#add').onclick=()=>openCam({});
+$('#disc').onclick=async()=>{const b=$('#disc'),f=$('#foundBox');b.disabled=true;b.textContent='Шукаю…';try{const r=await api('/api/discover',{});f.classList.remove('hidden');
+  f.replaceChildren(el('h2',{},r.cams.length?'Знайдені камери':'Камер ESP32-CAM не знайдено'),...(r.cams.length?r.cams.map(c=>el('div',{class:'found'},el('span',{},el('b',{},c.name),' ',el('span',{class:'muted'},c.host)),c.known?el('span',{class:'muted'},'уже додано'):el('button',{class:'small primary',onclick:()=>openCam({host:c.host,name:c.name,http_port:c.http_port})},'Додати'))):[el('p',{class:'muted'},'Перевірте, що камера в цій самій мережі і в ній увімкнено «Пошук ONVIF», або додайте її за адресою.')]))}catch(x){alert(x.message)}b.disabled=false;b.textContent='Знайти камери в мережі'};
+$('#updC').onclick=async()=>{$('#updC').disabled=true;$('#updT').textContent='Питаю GitHub…';try{S.upd=await api('/api/update/check',{});upd(S.upd)}catch(x){alert(x.message)}$('#updC').disabled=false};
+$('#updI').onclick=async()=>{if(!confirm('Оновити міст? Відео для регістраторів перерветься на 10–20 секунд.'))return;const was=S.ver;upd.busy=1;$('#updI').disabled=true;$('#updT').textContent='Завантажую й перевіряю…';
+  try{await api('/api/update/install',{});$('#updT').textContent='Міст перезапускається…';let n=0;const t=setInterval(async()=>{try{const i=await(await fetch('/api/info')).json();if(i.ver!==was)location.reload()}catch(x){}if(++n>40){clearInterval(t);upd.busy=0;$('#updI').disabled=false;$('#updT').textContent='Міст не повернувся з новою версією. Подивіться «Журнал».'}},1500)}
+  catch(x){upd.busy=0;$('#updI').disabled=false;$('#updT').className='err';$('#updT').textContent=x.message}};
+$('#out').onclick=()=>api('/api/logout',{}).then(()=>gate(false)).catch(()=>{});
+$('#pwF').onsubmit=async e=>{e.preventDefault();const o=$('#pE');o.className='err';if($('#pN').value!==$('#pR').value){o.textContent='Паролі не збігаються';return}
+  try{await api('/api/passwd',{user:$('#pU').value.trim(),old:$('#pO').value,pass:$('#pN').value});o.className='good';o.textContent='Пароль змінено';$('#pO').value=$('#pN').value=$('#pR').value=''}catch(x){o.textContent=x.message}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)poll()});
+fetch('/api/info').then(r=>r.json()).then(i=>i.setup?gate(true):i.authed?enter():gate(false)).catch(()=>{document.body.textContent='Міст не відповідає. Оновіть сторінку.'});
+</script></body></html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IP-камера</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+// У камери 5 місць для веб-з'єднань: якщо їх зайняли інші перегляди, вона відповідає 503 — і сторінка без app.js назавжди лишалася
+// на «З’єднання з камерою…» (19.12.2026). Тому стиль і скрипт завантажуються повторно, доки не вийде.
+function again(el) {
+  const n = (el.n || 0) + 1, x = document.createElement(el.tagName), m = document.getElementById('loadMsg');
+  if (m && n > 2) m.textContent = 'Камера зайнята іншими переглядами — повторюю… (' + n + ')';
+  x.n = n; x.onerror = () => again(x);
+  if (el.rel) { x.rel = el.rel; x.href = el.href; } else x.src = el.src;
+  setTimeout(() => el.replaceWith(x), Math.min(400 * n, 2000));
+}
+</script>
+<link rel="stylesheet" href="/app.css" onerror="again(this)">
+</head>
+<body>
+<!-- значки: власні векторні (емодзі на різних телефонах і Windows малюються по-різному або квадратиками) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M17.7 6.8a8 8 0 1 1-11.4 0"/><path d="M12 3v8.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9.5 9"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.6a9.5 9.5 0 0 1 13 0M8.7 16.1a4.8 4.8 0 0 1 6.6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.26 9.75 L21.86 10.31 L21.86 13.69 L19.26 14.25 L18.72 15.55 L20.17 17.77 L17.77 20.17 L15.55 18.72 L14.25 19.26 L13.69 21.86 L10.31 21.86 L9.75 19.26 L8.45 18.72 L6.23 20.17 L3.83 17.77 L5.28 15.55 L4.74 14.25 L2.14 13.69 L2.14 10.31 L4.74 9.75 L5.28 8.45 L3.83 6.23 L6.23 3.83 L8.45 5.28 L9.75 4.74 L10.31 2.14 L13.69 2.14 L14.25 4.74 L15.55 5.28 L17.77 3.83 L20.17 6.23 L18.72 8.45Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24"><path d="M3 9.5h4l5-4v13l-5-4H3z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/></symbol>
+  <symbol id="i-spk-on" viewBox="0 0 24 24"><path d="M3 9.5h4l5-4v13l-5-4H3z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5l1.8-2.5h5.4l1.8 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><rect x="12" y="11" width="7.5" height="5.5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M3.5 8.5v-5h5M15.5 3.5h5v5M20.5 15.5v5h-5M8.5 20.5h-5v-5"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24"><path d="M4.5 6l6.5 6-6.5 6M12.5 6l6.5 6-6.5 6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.5h6M10 21h4"/><path d="M12 2.8a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v1.2h6v-1.2c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.8z"/></symbol>
+</svg>
+<div id="loading" class="gate"><div class="card narrow"><h1><span class="logo"></span>IP-камера</h1>
+  <p class="muted" id="loadMsg">З’єднання з камерою…</p></div></div>
+<div id="gate" class="gate hidden">
+  <form id="loginForm" class="card narrow hidden" autocomplete="on">
+    <h1><span class="logo"></span><span class="devname">IP-камера</span></h1>
+    <label>Користувач<input name="user" value="admin" autocomplete="username" required></label>
+    <label>Пароль<input name="pass" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Увійти</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+  <form id="setupForm" class="card narrow hidden" autocomplete="off">
+    <h1><span class="logo"></span>Перше налаштування</h1>
+    <p class="muted">Задайте назву камери, пароль адміністратора і мережу Wi-Fi. Користувач — <b>admin</b>.</p>
+    <label>Назва камери<input name="devname" maxlength="47" required></label>
+    <label>Пароль адміністратора<input name="admin_pass" type="password" minlength="6" autocomplete="new-password" required></label>
+    <label>Повторіть пароль<input name="admin_pass2" type="password" minlength="6" autocomplete="new-password" required></label>
+    <label>Мережа Wi-Fi
+      <span class="row"><select name="wifi_ssid" id="setupSsid"><option value="">— шукаю мережі… —</option></select>
+      <button type="button" id="setupScan" title="Шукати мережі знову"><svg class="ic"><use href="#i-refresh"/></svg></button></span>
+    </label>
+    <label id="setupSsidOtherWrap" class="hidden">Назва мережі<input id="setupSsidOther" maxlength="32"></label>
+    <label>Пароль Wi-Fi<input name="wifi_pass" type="password" maxlength="64" autocomplete="off"></label>
+    <button class="primary" type="submit">Зберегти й підключитися</button>
+    <p class="err" id="setupErr"></p>
+  </form>
+  <div id="setupDone" class="card narrow hidden">
+    <h1><span class="logo"></span>Готово</h1>
+    <p>Камера підключається до мережі <b id="doneSsid"></b>.</p>
+    <p>Під'єднайте комп'ютер або телефон до цієї ж мережі й відкрийте <a id="doneLink" href="#"></a>
+      (або адресу камери зі списку пристроїв роутера).</p>
+    <p class="muted">Якщо мережу не знайдено, камера одразу (за 5–10 с) знову ввімкне точку доступу «<span id="doneAp"></span>»; якщо не підходить пароль — за 20 с.</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <button id="menuBtn" class="iconbtn" title="Меню"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <span class="logo"></span>
+    <b class="devname">IP-камера</b>
+    <span id="hdrStat" class="hdrstat"></span><span id="ledHdr" class="ledhdr hidden" title="Підсвітка світить"><svg class="ic"><use href="#i-bulb"/></svg></span><a id="updHdr" class="updhdr hidden" href="#sys"></a><span id="nightHdr" class="nighthdr hidden" title="Зараз чорно-біле"><svg class="ic"><use href="#i-moon"/></svg>Ч/Б</span>
+    <span class="grow"></span>
+    <span id="dirtyBar" class="dirty hidden">Є незбережені зміни
+      <button id="saveBtn" class="primary">Зберегти</button><button id="revertBtn">Скасувати</button></span>
+    <button id="logoutBtn" class="iconbtn" title="Вийти"><svg class="ic"><use href="#i-power"/></svg></button>
+  </header>
+  <nav id="nav">
+    <a data-group="live" class="on"><svg class="ic"><use href="#i-grid"/></svg><span>Панель</span></a>
+    <a data-group="cam"><svg class="ic"><use href="#i-cam"/></svg><span>Камера</span></a>
+    <a data-group="net"><svg class="ic"><use href="#i-wifi"/></svg><span>Мережа</span></a>
+    <a data-group="events"><svg class="ic"><use href="#i-clock"/></svg><span>Події</span></a>
+    <a data-group="sys"><svg class="ic"><use href="#i-gear"/></svg><span>Налаштування</span></a>
+  </nav>
+  <div id="subnav" class="subnav hidden"></div>
+  <main>
+    <div id="warnBar" class="warnbar hidden"></div>
+    <section id="tab-live" class="tab on">
+    <div class="livegrid" id="liveGrid">
+    <aside class="liveside liveleft hidden" id="imgSide"><div class="sidein">
+      <div class="card" id="imgLive"><h2>Зображення <button type="button" class="small" id="imgSideClose" title="Сховати панелі налаштувань">✕</button></h2>
+        <div class="form" data-group="imagelive_a" data-from="image" data-part="a"></div></div>
+      <div class="card" id="fltPanel"><h2>Фільтри перегляду</h2>
+        <div class="muted">Лише для показу в цьому браузері: знімки, запис регістратора й потік не змінюються.</div>
+        <div class="form" id="fltForm"></div>
+        <div class="quick"><button type="button" id="fltReset">Скинути</button></div></div>
+    </div></aside>
+    <div class="livemain" id="liveMain">
+      <div class="viewer" id="viewer">
+        <img id="liveImg" alt="">
+        <video id="liveVid" class="hidden" muted playsinline autoplay disablepictureinpicture></video>
+        <div class="ovl" id="liveOvl"></div>
+        <button id="codecChip" class="vchip" title="Кодек і роздільність зараз. Натисніть — налаштування «Відео»"></button>
+        <div class="vbar">
+          <button id="listenBtn" title="Слухати звук"><svg class="ic"><use href="#i-spk"/></svg><span class="t"> Слухати</span></button>
+          <span class="meter"><i id="lvl"></i></span>
+          <span class="grow"></span>
+          <button id="snapBtn" title="Зберегти знімок"><svg class="ic"><use href="#i-cam"/></svg><span class="t"> Знімок</span></button>
+          <button id="ledBtn" title="Підсвітка"><svg class="ic"><use href="#i-bulb"/></svg></button>
+          <button id="imgBtn" title="Налаштування зображення: ліворуч від відео — яскравість, контраст, фільтри; праворуч — експозиція, баланс білого"><svg class="ic"><use href="#i-sun"/></svg><span class="t"> Зображення</span></button>
+          <button id="galBtn" title="Галерея знімків (G)"><svg class="ic"><use href="#i-image"/></svg></button>
+          <button id="pipBtn" title="Відео в маленькому вікні (P)"><svg class="ic"><use href="#i-pip"/></svg></button>
+          <button id="fsBtn" title="На весь екран (K)"><svg class="ic"><use href="#i-full"/></svg></button>
+        </div>
+      </div>
+      <div class="hint warn hidden" id="netWarn"></div>
+      <div class="stats" id="liveStats"></div>
+      <div class="card hidden ovlcard" id="galPanel"><h2>Галерея знімків <span class="muted" id="galCount"></span></h2>
+        <div class="muted">Кнопка «Знімок» (S) зберігає знімок і в цю галерею (в браузері, до 50). Повна роздільність, без фільтрів.</div>
+        <div class="gal" id="galGrid"></div>
+        <div class="quick"><button type="button" id="galClear">Очистити галерею</button><button type="button" id="galClose">Закрити</button></div>
+      </div>
+      <div class="card hidden ovlcard" id="keysPanel"><h2>Гарячі клавіші</h2>
+        <div class="keys"><b>S</b><span>знімок</span><b>K</b><span>на весь екран</span>
+          <b>F</b><span>ліхтарик</span><b>G</b><span>галерея</span><b>P</b><span>відео в маленькому вікні</span>
+          <b>L</b><span>слухати звук</span><b>?</b><span>ця довідка</span><b>Esc</b><span>закрити панелі</span></div>
+        <div class="quick"><button type="button" id="keysClose">Закрити</button></div>
+      </div>
+    </div>
+    <aside class="liveside liveright hidden" id="viewSide"><div class="sidein">
+      <div class="card hidden" id="imgLive2"><h2>Експозиція і баланс білого</h2>
+        <div class="form" data-group="imagelive_b" data-from="image" data-part="b"></div>
+        <div class="quick"><button type="button" id="imgSideAll">Усі налаштування зображення…</button></div></div>
+    </div></aside>
+    </div>
+    </section>
+    <section id="tab-video" class="tab"><div class="split"><div class="card"><h2>Відеопотік</h2>
+      <div class="quick"><button type="button" id="maxRes"><svg class="ic"><use href="#i-full"/></svg> Найбільша роздільність</button>
+        <button type="button" id="maxFps"><svg class="ic"><use href="#i-fast"/></svg> Найбільше кадр/с</button>
+        <button type="button" id="presetBal" title="XGA, 20 кадр/с — рівна картинка без перевантаження Wi-Fi">Збалансований</button>
+        <button type="button" id="presetEco" title="VGA, 15 кадр/с, сильніше стиснення — для слабкого Wi-Fi і кількох глядачів">Економний (слабкий Wi-Fi)</button></div>
+      <div class="hint" id="quickHint"></div>
+      <h3 class="subh">Профілі налаштувань</h3>
+      <div class="quick"><input id="profName" type="text" maxlength="30" placeholder="Назва профілю (напр. «Ніч», «Двір»)" style="flex:1;min-width:160px">
+        <button type="button" id="profSave" title="Запам'ятати відео- та зображувальні налаштування під цією назвою">Зберегти поточні як профіль</button></div>
+      <div id="profList" class="quick"></div>
+      <div class="hint">Профіль зберігається в цьому браузері (не в камері): відео (роздільність, стиснення, кадр/с, детекція руху…) і зображення (яскравість, контраст, баланс білого…). «Застосувати» одразу змінює камеру; щоб лишилось після перезапуску — «Зберегти».</div>
+      <div class="hint warn hidden" id="h264Fail"></div>
+      <div class="form" data-group="video"></div>
+      <p class="muted">MJPEG: основний потік (stream1) — для запису, додатковий (stream2) — та сама роздільність із меншою частотою кадрів (для перегляду на телефоні й у сітці регістратора).
+      Частоту кадрів обмежують сенсор (біля кожної роздільності — скільки він дає) і Wi-Fi (~12 Мбіт/с на весь потік).</p>
+      <p class="muted">H.264: обидва потоки — той самий (кадри H.264 залежать один від одного, проріджувати їх не можна), а потік у рази менший, тож Wi-Fi вже не межа.
+      Межа — швидкість процесора камери: скільки мілісекунд іде на кадр, видно під «Кадр/с». Якщо мережа на мить не встигає, камера пропускає кадри до наступного повного, а не «розмазує» картинку.</p>
+      <details class="wiring"><summary>Як працює H.264 у камері (схема)</summary>
+        <img src="/h264_flow.svg" alt="Шлях кадру в режимі H.264: сенсор, PSRAM, кодер, черга, RTSP, ONVIF, браузер, знімок" loading="lazy"></details></div>
+      <div class="card sticky"><h2>Перегляд</h2><img id="vidPreview" class="preview" alt=""><video id="vidPreviewVid" class="preview hidden" muted playsinline autoplay disablepictureinpicture></video>
+        <div class="muted">Зображення з камери при зміні налаштувань (повна частота кадрів; див. «знімає / доходить» угорі).</div></div></div></section>
+    <section id="tab-image" class="tab">
+      <div class="split">
+        <div class="card"><h2>Зображення</h2><div class="form" data-group="image"></div></div>
+        <div class="card sticky"><h2>Попередній перегляд</h2><img id="imgPreview" class="preview" alt=""><video id="imgPreviewVid" class="preview hidden" muted playsinline autoplay disablepictureinpicture></video>
+          <h2>Підсвітка й кольоровість уночі</h2><div class="form" data-group="led"></div>
+          <div class="lightbox"><div class="lmeter"><i id="lightBar"></i><b id="lightThr"></b></div>
+            <div class="lscale"><span>0 — темно</span><span>50</span><span>яскраво — 100</span></div>
+            <div class="muted" id="lightNow"></div>
+            <div class="ltxt"><span id="lightDot" class="ldot"></span><span id="lightTxt"></span></div>
+            <div class="ltxt"><svg class="ic"><use href="#i-moon"/></svg><span id="nightTxt"></span></div></div>
+          <details class="wiring" id="irWiring"><summary>Схема підключення ІЧ-підсвітки</summary>
+            <img src="/ir_wiring.svg" alt="Схема підключення ІЧ-підсвітки до ESP32-CAM через MOSFET" loading="lazy">
+            <p class="muted">IO4 → 100 Ом → затвор MOSFET (100 кОм від затвора на мінус), витік — на спільний мінус, стік —
+            на «−» підсвітки, «+» підсвітки — на «+» її блока живлення. Підсвітку не живити від 5 В плати: камера
+            перезапускатиметься від просідання.</p></details></div>
+      </div>
+    </section>
+    <section id="tab-audio" class="tab"><div class="card"><h2>Звук</h2>
+      <div class="levelbox"><span class="meter big"><i id="lvl2"></i></span><span id="lvlTxt" class="muted"></span></div>
+      <div class="form" data-group="audio"></div>
+      <h3>Мікрофон I2S</h3><div class="form" data-group="mic"></div>
+      <p class="muted">Synology Surveillance Station приймає G.711 (µ-law/A-law) і PCM; AAC — для VLC, ffmpeg та інших регістраторів.</p>
+      <details class="wiring" open><summary>Схема підключення мікрофона</summary>
+        <img src="/wiring.svg" alt="Схема підключення INMP441 до ESP32-CAM" loading="lazy">
+        <p class="muted">INMP441: VDD → 3V3, GND → GND, L/R → GND (лівий канал), SCK → IO14, WS → IO15, SD → IO13.
+        Підходять лише цифрові мікрофони I2S (INMP441, ICS-43434, MSM261, SPH0645). Аналогові модулі (MAX9814, MAX4466,
+        KY-037/038) і PDM на ESP32-CAM не працюють: вільні виводи АЦП заблоковані Wi-Fi, а PDM уміє лише I2S0, який
+        зайнятий камерою.</p></details></div></section>
+    <section id="tab-net" class="tab"><div class="card"><h2>Wi-Fi</h2><div class="form" data-group="wifi"></div>
+      <h3>Адреса</h3><div class="form" data-group="ip"></div>
+      <h3>Служби</h3><div class="form" data-group="svc"></div>
+      <div class="actions"><button class="primary netApply">Застосувати й зберегти</button></div>
+      <p class="muted">Зміни мережі застосовуються після натискання кнопки. Якщо камера не знайде мережу, вона одразу (за 5–10 с) ввімкне точку доступу для налаштування; якщо не підійде пароль — за 20 с. Новий порт веб-меню діє після перезавантаження.</p></div></section>
+    <section id="tab-bridge" class="tab">
+      <div class="card"><h2>Міст: H.264 і звук для регістраторів</h2>
+        <p class="muted" id="relayState"></p>
+        <div class="form" data-group="relay"></div>
+        <div class="actions"><button class="primary netApply">Застосувати й зберегти</button>
+          <a class="btn hidden" id="bridgeOpen" target="_blank" rel="noopener">Відкрити сторінку моста</a></div></div>
+      <div class="card"><h2>Що таке міст і як він працює</h2>
+        <p>Камера знімає HD у форматі MJPEG. Synology у MJPEG не приймає звук, а багато регістраторів Hikvision не показують MJPEG зовсім. Кодувати HD у H.264 сама плата не встигає.
+          <b>Міст</b> — невелика програма, що постійно працює на сервері, регістраторі Synology, міні-ПК або комп'ютері: бере потік камери, перетворює його на H.264, додає звук мікрофона й роздає регістраторам.</p>
+        <img src="/bridge_flow.svg" alt="Камери → міст → регістратори; без моста камера дає потік напряму" loading="lazy" style="width:100%;max-width:900px;border-radius:10px">
+        <ul class="steps">
+          <li><b>Один міст — багато камер.</b> До 32 камер ESP32-CAM; кожна має свою адресу потоку й свій порт ONVIF.</li>
+          <li><b>Камера передає відео один раз</b>, скільки б регістраторів його не дивилися, тому Wi-Fi вистачає на більшу частоту кадрів.</li>
+          <li><b>Камера від моста не залежить.</b> Раз на 10 с вона питає міст, чи віддає він її потік. Ні — регістратори отримують потік камери напряму, а веб-меню, перегляд, знімки й решта працюють завжди.</li>
+          <li><b>Навантаження:</b> одна камера 1080p — приблизно пів ядра сучасного процесора. Точне число для вашого сервера видно на сторінці моста.</li>
+        </ul></div>
+      <div class="card"><h2>Встановити міст</h2>
+        <p>Мастер запускають на <b>Windows</b> або <b>Mac</b>. Він поставить міст на <b>Synology</b>, <b>Linux</b>, <b>Mac</b> чи <b>Windows</b> — на вибір. Ставте туди, де ввімкнено цілодобово.</p>
+        <div class="actions"><a class="btn primary" href="/bridge.zip" download="bridge.zip">Завантажити мастер (bridge.zip)</a></div>
+        <details class="wiring" open><summary>Мастер на Windows 10 і 11</summary><ol class="steps">
+          <li>Завантажте <b>bridge.zip</b>. Якщо браузер попередить про завантаження з http, виберіть «Зберегти»: файл дає сама камера.</li>
+          <li>Правою кнопкою по архіву → <b>Видобути все</b>. У папці <b>ipcam-bridge</b> двічі натисніть <b>install-windows.cmd</b>. Якщо Windows покаже синє вікно SmartScreen — «Докладніше» → «Усе одно запустити».</li>
+          <li>Виберіть, куди ставити, і натисніть «Далі». Для цього комп'ютера Windows попросить дозвіл адміністратора.</li>
+        </ol><p class="muted">Або одним рядком у PowerShell:</p><pre class="cmd" data-cmd="win"></pre></details>
+        <details class="wiring"><summary>Мастер на Mac</summary><ol class="steps">
+          <li>Відкрийте <b>Термінал</b> і вставте рядок нижче — він завантажить архів із камери й відкриє мастер.</li>
+          <li>Виберіть, куди ставити, і відповідайте на запитання. Паролі вводяться в Терміналі, символи при цьому не показуються.</li>
+        </ol><pre class="cmd" data-cmd="mac"></pre>
+          <p class="muted">Файл install-mac.command можна відкрити й подвійним натисканням, але macOS не довіряє файлам із мережі: доведеться дозволити його в «Системні параметри» → «Приватність і безпека». Рядок у Терміналі цього не потребує.</p></details>
+        <details class="wiring"><summary>Що вибрати в мастрі: Synology</summary><ol class="steps">
+          <li>На Synology ввімкніть SSH: <b>Панель керування</b> → <b>Термінал і SNMP</b> → «Увімкнути службу SSH». Потім можна вимкнути.</li>
+          <li>У мастрі виберіть <b>Synology (через SSH)</b>, вкажіть адресу, користувача з групи administrators і порт 22.</li>
+          <li>Введіть пароль цього користувача, коли мастер попросить. Мастер сам поставить Container Manager (якщо його немає), скопіює міст у <code>docker/ipcam-bridge</code> і запустить.</li>
+        </ol>
+        <p class="muted"><b>Без SSH, вручну:</b> File Station → папка <code>docker</code> → створіть <code>ipcam-bridge</code> і завантажте в неї <code>bridge.py</code>, <code>page.html</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code> з архіву. Далі Container Manager → <b>Проєкт</b> → <b>Створити</b>: назва <code>ipcam-bridge</code>, шлях — ця папка, «Використати наявний docker-compose.yml» → «Далі» → «Готово». Потрібна модель з Container Manager (процесор x86 або ARM 64-біт).</p></details>
+        <details class="wiring"><summary>Що вибрати в мастрі: Linux</summary>
+          <p>Підійде Ubuntu, Debian, Raspberry Pi OS (64-біт), Fedora та інші системи із systemd. У мастрі виберіть <b>Linux (через SSH)</b>, вкажіть адресу й користувача із правом sudo. Міст стане службою <code>ipcam-bridge</code> у <code>/opt/ipcam-bridge</code>.</p>
+          <p class="muted">Або на самому комп'ютері з Linux:</p><pre class="cmd" data-cmd="lin"></pre></details>
+        <details class="wiring"><summary>Що вибрати в мастрі: цей Mac або цей комп'ютер із Windows</summary>
+          <p>Мастер завантажить Python і ffmpeg з їхніх офіційних адрес, перевірить контрольні суми й зробить міст службою: вона запускається разом із комп'ютером, входити в систему не треба. Поки міст працює, комп'ютер не засинає сам. Ноутбук із закритою кришкою засне — для постійної роботи краще сервер.</p></details>
+        <details class="wiring"><summary>Оновити або прибрати міст</summary>
+          <p><b>Оновити:</b> завантажте свіжий архів із камери й пройдіть мастер ще раз — камери й паролі збережуться.</p>
+          <p><b>Прибрати:</b> Windows і Mac — пункт «Прибрати міст» у мастрі; Linux — <code>sudo sh install.sh --remove</code>; Synology — Container Manager → Проєкт → ipcam-bridge → Дія → Зупинити, потім Видалити.</p></details></div>
+      <div class="card"><h2>Додати цю камеру в міст</h2>
+        <ol class="steps">
+          <li>Відкрийте сторінку моста: <b>http://адреса-сервера:8090</b>. Уперше придумайте для неї пароль.</li>
+          <li><b>Додати камеру</b>: адреса <code class="ipv"></code>, користувач і пароль — ті самі, що для цього меню. «Перевірити» → «Зберегти». Інші камери ESP32-CAM знайде кнопка «Знайти камери в мережі».</li>
+          <li>Тут, угорі: увімкніть <b>«Міст увімкнено»</b>, впишіть адресу моста й адресу регістратора, натисніть «Застосувати й зберегти».</li>
+          <li>Угорі має з'явитися «міст віддає потік цієї камери».</li>
+        </ol>
+        <p class="muted"><b>Меню камери здалека.</b> Якщо до сервера є доступ через VPN чи Tailscale, меню камери відкривається через міст: <code>http://адреса-моста:8101</code> (перша камера; друга — 8102) або кнопка «Меню камери» на сторінці моста. Вхід — як у камери. Відкривати порти камери в інтернет не треба.</p></div>
+      <div class="card"><h2>Підключити регістратор до моста</h2>
+        <h3>Synology Surveillance Station</h3>
+        <ol class="steps">
+          <li>Угорі, у полі <b>«Регістратори за перенаправленням»</b>, — адреса Synology.</li>
+          <li>У Synology камера лишається зі своєю адресою <code class="ipv"></code>, марка <b>[ONVIF]</b>. Змінити камеру → «Завантажити конфігурацію» → формат відео <b>H.264</b>, аудіо <b>G.711</b> → «ОК».</li>
+          <li>Synology і далі керує зображенням камери, а відео зі звуком бере з моста.</li>
+        </ol>
+        <h3>Hikvision та інші регістратори з ONVIF</h3>
+        <ol class="steps">
+          <li>Додайте IP-камеру: протокол <b>ONVIF</b>, адреса — <b>моста</b> (не камери), порт керування — з таблиці на сторінці моста (перша камера — 8101, друга — 8102…).</li>
+          <li>Користувач і пароль — від камери. Транспорт — TCP або «авто».</li>
+        </ol>
+        <p class="muted">Можна лишити в Hikvision й адресу самої камери: тоді впишіть його адресу в поле «Регістратори без MJPEG» угорі. Відео піде через Wi-Fi камери двічі, тож кадрів буде менше.</p>
+        <h3>Програма або регістратор з адресою RTSP</h3>
+        <p><code>rtsp://адреса-моста:8554/cam1</code> — номер камери видно на сторінці моста, користувач і пароль — від камери.</p></div>
+      <div class="card"><h2>Якщо щось не так</h2>
+        <table class="info">
+          <tr><td>«Міст не відповідає»</td><td>Сервер вимкнено, неправильна адреса або порт 8554 закрито брандмауером. Перевірте, чи відкривається http://адреса-моста:8090.</td></tr>
+          <tr><td>«Камеру не додано в міст»</td><td>Міст працює, але цієї камери на ньому немає — додайте її на сторінці моста.</td></tr>
+          <tr><td>«Міст не отримує потік»</td><td>На сторінці моста в картці камери написано причину; найчастіше змінився пароль камери.</td></tr>
+          <tr><td>Є картинка, немає звуку</td><td>Увімкніть мікрофон («Камера» → «Звук») і виберіть G.711 у регістраторі.</td></tr>
+          <tr><td>Забуто пароль сторінки моста</td><td>На сервері видаліть у папці моста <code>data</code> файли config.json і config.json.bak та перезапустіть міст. Камери треба буде додати знову.</td></tr>
+          <tr><td>Змінилась адреса камери</td><td>Виправте її на сторінці моста. Щоб не змінювалась — закріпіть адресу в роутері.</td></tr>
+        </table></div>
+    </section>
+    <section id="tab-sys" class="tab">
+      <div class="split">
+        <div class="card"><h2>Пристрій</h2><div class="form" data-group="dev"></div>
+          <h3>Пароль адміністратора</h3>
+          <div class="form"><label class="fr"><span>Новий пароль</span><input type="password" id="pw1" autocomplete="new-password"></label>
+          <label class="fr"><span>Повторіть</span><input type="password" id="pw2" autocomplete="new-password"></label></div>
+          <div class="actions"><button id="pwBtn">Змінити пароль</button></div>
+          <h3>Час</h3><div class="form" data-group="time"></div>
+          <div class="actions"><span id="clock" class="muted"></span><button id="syncTimeBtn">Взяти час з комп'ютера</button></div>
+        </div>
+        <div class="card"><h2>Стан</h2><table class="info" id="sysInfo"></table>
+          <h3>Ресурси за останні хвилини</h3>
+          <canvas id="resGraph" class="resgraph" width="520" height="110"></canvas>
+          <div class="muted" id="resLegend"></div>
+          <h3>Оновлення прошивки</h3>
+          <p id="updTxt" class="muted" role="status"></p>
+          <div id="updNotes" class="updnotes hidden"></div>
+          <div class="actions"><button id="updIns" class="primary hidden">Оновити</button><button id="updChk">Перевірити на GitHub</button>
+            <a class="btn hidden" id="updPage" target="_blank" rel="noopener">Опис випуску</a></div>
+          <div class="form" data-group="upd"></div>
+          <p class="muted">Або з файлу .bin (наприклад, коли камера не має виходу в інтернет):</p>
+          <div class="actions"><input type="file" id="otaFile" accept=".bin"><button id="otaBtn">Оновити з файлу</button></div>
+          <div class="progress hidden" id="otaProg"><i></i></div>
+          <h3>Налаштування</h3>
+          <div class="actions"><a class="btn" href="/api/export" id="exportBtn">Зберегти у файл</a>
+            <label class="btn">Відновити з файлу<input type="file" id="importFile" accept=".json" hidden></label></div>
+          <h3>Обслуговування</h3>
+          <div class="actions"><button id="rebootBtn">Перезавантажити</button><button id="factoryBtn" class="danger">Скинути до заводських</button>
+            <a class="btn hidden" id="crashBtn" href="/api/crash">Дамп збою</a></div>
+        </div>
+      </div>
+    </section>
+    <section id="tab-events" class="tab">
+      <div class="card"><h2>Події <button id="logBtn" class="small">Оновити</button></h2>
+        <p class="muted">Журнал камери: підключення регістратора й переглядів, помилки Wi-Fi і датчика, зміни налаштувань,
+        перезапуски. Поки вкладка відкрита, журнал оновлюється кожні 5 с.</p>
+        <pre id="log" class="log"></pre></div>
+    </section>
+    <section id="tab-integr" class="tab"><div class="card"><h2>MQTT і Home Assistant</h2>
+      <div class="form" data-group="mqtt"></div>
+      <div class="hint" id="mqttState"></div>
+      <p class="muted">Камера публікує <b>&lt;префікс&gt;/motion</b> (ON/OFF), <b>/status</b> (online/offline), <b>/rssi</b>, <b>/info</b> (JSON). З автовиявленням у Home Assistant
+      з’являється пристрій із датчиком руху й сигналом Wi-Fi. Зміни діють одразу; щоб лишились після перезапуску — «Зберегти».</p></div></section>
+    <section id="tab-conn" class="tab"><div class="card"><h2>Адреси потоків</h2><table class="info urls" id="urls"></table></div>
+      <div class="card"><h2>Synology Surveillance Station</h2>
+        <ol class="steps">
+          <li><b>IP Camera</b> (IP-камера) → <b>Add</b> → <b>Add Camera</b> → <b>Quick Setup</b>.</li>
+          <li><b>Brand:</b> <i>[ONVIF]</i>, <b>IP address:</b> <span class="ipv"></span>, <b>Port:</b> <span class="httpport"></span>.</li>
+          <li><b>Username / Password:</b> обліковий запис адміністратора камери.</li>
+          <li><b>Test Connection</b> (перевірка з'єднання) → <b>Finish</b>. Потік 1 — основний, потік 2 — додатковий.</li>
+          <li>Відео зараз: <b class="codecNow"></b>. Якість, роздільність, кадр/с, яскравість, контраст, насиченість, різкість, експозицію й баланс білого можна змінювати з регістратора — камера застосовує й зберігає (перемикач <b>«Регістратор може змінювати відео»</b> — «Мережа → Wi-Fi і служби»; що саме змінено, видно в журналі камери). Synology повертає свої збережені значення при підключенні, тож задайте їх у ньому. H.264 регістратору не пропонується, поки не ввімкнено «H.264 для регістратора» (власний кодер плати — 2–6 кадр/с).</li>
+          <li>Якщо ONVIF не підійде: <b>Brand:</b> <i>[User Define]</i>, <b>Source path:</b> RTSP-адреса потоку 1 з таблиці вище.</li>
+        </ol>
+        <h3 style="margin:14px 0 6px">Звук (мікрофон) у Synology</h3>
+        <p class="muted" style="margin:0 0 6px">При відео MJPEG Surveillance Station звук не приймає (ні в перегляді, ні в записі — так сказано в довідці Synology), а HD у камери лише MJPEG. HD і звук в одній камері дає <a href="#bridge" onclick="setTab('bridge');return false">міст</a> («Мережа» → «Міст»). Без моста для звуку додайте <b>другу камеру</b> з потоком <code>/audio</code> (H.264-значок мікрофона + живий звук G.711); основна HD-камера лишається як є.</p>
+        <ol class="steps">
+          <li>«Мережа → Wi-Fi і служби»: перемикач <b>«Потік зі звуком для Synology (/audio)»</b> увімкнено (типово).</li>
+          <li><b>IP Camera</b> → <b>Add</b> → <b>Add Camera</b> → <b>Quick Setup</b>: <b>Brand:</b> <i>[User Define]</i>, тип <b>RTSP</b>, <b>IP address:</b> <span class="ipv"></span>, <b>Port:</b> 554, <b>Path:</b> <code>/audio</code> (повна адреса — у таблиці вище), <b>Username / Password:</b> як для камери.</li>
+          <li><b>Test Connection</b> → <b>Finish</b>. У властивостях: Video format — H.264, <b>Audio format — G.711</b>; запис — як для звичайної камери.</li>
+        </ol>
+        <p class="muted">Знайти камеру в мережі: пошук ONVIF (WS-Discovery) увімкнено, ім'я <b class="mdns"></b>.</p></div>
+      <div class="card"><h2>Підключені клієнти</h2><table class="info" id="clients"></table></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/app.js" onerror="again(this)"></script>
+</body>
+</html>
