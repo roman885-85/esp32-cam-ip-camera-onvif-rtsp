@@ -629,7 +629,7 @@ function updRender() {
   const u = UPD; if (!u) return;
   const busy = u.state !== 'idle', t = $('#updTxt'), day = u.date ? ' від ' + u.date.split('-').reverse().join('.') : '';
   t.classList.toggle('warn', !!u.err && !busy);
-  t.textContent = u.state === 'check' ? 'Питаю GitHub…'
+  t.textContent = u.state === 'check' ? 'Питаю GitHub… Під час показу відео це може тривати до хвилини.'
     : u.state === 'install' ? `Встановлюю ${u.latest}: ${kb(u.done)} з ${kb(u.size)}. Не вимикайте живлення. Відео на цей час зупинено.`
     : u.state === 'reboot' ? 'Записано. Камера перезапускається…'
     : u.err ? `Не вдалося: ${u.err}. Зараз на камері ${u.cur}.`

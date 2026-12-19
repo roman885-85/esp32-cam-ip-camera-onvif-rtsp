@@ -20,7 +20,7 @@ reject MJPEG or ignore its audio. The camera does not depend on it: if the bridg
 2. **Flash** it at address `0x0`, in Chrome with [esptool-js](https://espressif.github.io/esptool-js/) or from the command line:
 
    ```
-   esptool.py --chip esp32 --baud 460800 write_flash 0x0 esp32cam-ipcam-1.4.0-full.bin
+   esptool.py --chip esp32 --baud 460800 write_flash 0x0 esp32cam-ipcam-*-full.bin
    ```
 
    Without an ESP32-CAM-MB base board, connect GPIO0 to GND and press RST before flashing. Afterwards disconnect GPIO0 and press RST again.

@@ -20,7 +20,7 @@
 2. **Запишіть** його з адреси `0x0`: у Chrome через [esptool-js](https://espressif.github.io/esptool-js/) або командою
 
    ```
-   esptool.py --chip esp32 --baud 460800 write_flash 0x0 esp32cam-ipcam-1.4.0-full.bin
+   esptool.py --chip esp32 --baud 460800 write_flash 0x0 esp32cam-ipcam-*-full.bin
    ```
 
    Без підставки ESP32-CAM-MB перед записом з'єднайте GPIO0 з GND і натисніть RST, після запису — від'єднайте й знову RST.

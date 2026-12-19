@@ -16,12 +16,12 @@ MJPEG в IP-каналах. Міст бере потік кожної камер
   FFMPEG            шлях до ffmpeg
 Те саме можна задати в рядку запуску: python3 bridge.py BRIDGE_HTTP_PORT=8091 FFMPEG=/шлях/ffmpeg
 Паролі камер лежать лише у файлі data/config.json (доступ тільки власнику файлу), у журнал і на сторінку не потрапляють."""
-import base64, collections, hashlib, hmac, http.client, io, json, os, re, secrets, select, shutil, signal, socket, ssl, struct, subprocess, sys
+import base64, collections, hashlib, hmac, http.client, io, json, os, re, secrets, select, shutil, signal, socket, socketserver, ssl, struct, subprocess, sys
 import tempfile, threading, time, urllib.error, urllib.request, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-VERSION = '2.2'
+VERSION = '2.3'
 REPO = 'roman885-85/esp32-cam-ip-camera-onvif-rtsp'  # звідси беруться нові версії моста й прошивки камер
 REALM = 'ipcam-bridge'
 for _a in sys.argv[1:]:
@@ -862,17 +862,26 @@ class Client:
 
 
 # ---------------------------------------------------------------------------------------------- ONVIF для регістраторів
-class OnvifServer(ThreadingHTTPServer):
+class HttpServer(ThreadingHTTPServer):
+    """Без пошуку імені комп'ютера через DNS: HTTPServer.server_bind кличе socket.getfqdn() між bind і listen, і там, де DNS мовчить
+    (часто Mac), сторінка не відповідала до хвилини після запуску. Ім'я сервера мосту не потрібне."""
+    daemon_threads = True
+    allow_reuse_address = os.name != 'nt'
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+class OnvifServer(HttpServer):
     """ONVIF однієї камери на власному порту моста. Регістратор (Hikvision та інші, де є лише ONVIF) додає «камеру» з адресою
     моста й цим портом: описи дає сама камера (запити пересилаються до неї), а адреса потоку — моста. Відео камера віддає один раз —
     мосту, тож її Wi-Fi не навантажується другою копією. Змінити налаштування камери через цей порт не можна: заголовок
     X-Requested-With: ipcam-bridge каже камері відповідати «H.264 + G.711» і нічого не змінювати."""
-    daemon_threads = True
-    allow_reuse_address = os.name != 'nt'
 
     def __init__(self, cam):
         self.cam = cam
-        ThreadingHTTPServer.__init__(self, ('0.0.0.0', cam.cfg['onvif_port']), OnvifHandler)
+        HttpServer.__init__(self, ('0.0.0.0', cam.cfg['onvif_port']), OnvifHandler)
 
     def handle_error(self, request, client_address):
         pass
@@ -1493,10 +1502,7 @@ class Updater:
         start_py(BASE)
 
 
-class WebServer(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = os.name != 'nt'
-
+class WebServer(HttpServer):
     def handle_error(self, request, client_address):
         e = sys.exc_info()[1]
         if not isinstance(e, (ConnectionError, socket.timeout)):
