@@ -7,7 +7,7 @@
 #include <time.h>
 
 #define FW_NAME "esp32cam-ipcam"
-#define FW_VERSION "1.4.1"
+#define FW_VERSION "1.4.2"
 #define MANUFACTURER "ESP32-CAM"
 #define MODEL_NAME "ESP32-CAM IPC"
 

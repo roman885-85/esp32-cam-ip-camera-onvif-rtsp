@@ -223,6 +223,9 @@ def api_status():
     import json
     rq = urllib.request.Request(BASE + '/api/status', headers={'Authorization': 'Basic ' + base64.b64encode((USER + ':' + PASS).encode()).decode()})
     return json.loads(urllib.request.urlopen(rq, timeout=10).read())
+def api_log():
+    rq = urllib.request.Request(BASE + '/api/log', headers={'Authorization': 'Basic ' + base64.b64encode((USER + ':' + PASS).encode()).decode()})
+    return urllib.request.urlopen(rq, timeout=10).read().decode('utf-8', 'replace')
 def stream_uri(tok):
     code, x = call(M, '<trt:GetStreamUri><trt:StreamSetup><tt:Stream>RTP-Unicast</tt:Stream><tt:Transport><tt:Protocol>RTSP</tt:Protocol></tt:Transport></trt:StreamSetup>'
                       '<trt:ProfileToken>%s</trt:ProfileToken></trt:GetStreamUri>' % tok)
@@ -392,6 +395,12 @@ code, x = call(D, '<tds:SystemReboot/>')
 _tm.sleep(3)
 st = api_status()
 check('Керування: регістратор не зі списку не перезавантажує камеру', code == 200 and st.get('uptime', 0) >= up1 + 2, 'uptime %s → %s' % (up1, st.get('uptime')))
+# 20.12.2026: Hikvision не зі списку переставив годинник камери (налаштування не змінились, а час — так)
+TIME_REQ = ('<tds:SetSystemDateAndTime><tds:DateTimeType>Manual</tds:DateTimeType><tds:DaylightSavings>false</tds:DaylightSavings><tds:UTCDateTime>'
+            '<tt:Time><tt:Hour>1</tt:Hour><tt:Minute>2</tt:Minute><tt:Second>%d</tt:Second></tt:Time>'
+            '<tt:Date><tt:Year>2031</tt:Year><tt:Month>3</tt:Month><tt:Day>4</tt:Day></tt:Date></tds:UTCDateTime></tds:SetSystemDateAndTime>')
+code, x = call(D, TIME_REQ % 11)
+check('Керування: регістратор не зі списку не переставляє годинник камери', code == 200 and 'встановити час 1930352531' not in api_log(), 'код %s' % code)
 api_cfg('{"onvif_ctl":"192.168.1.50, 127.0.0.1"}')
 code, x = call(M, '<trt:SetVideoEncoderConfiguration><trt:Configuration token="VEC_1"><tt:Name>v</tt:Name><tt:UseCount>1</tt:UseCount>'
                   '<tt:Encoding>JPEG</tt:Encoding><tt:Resolution><tt:Width>800</tt:Width><tt:Height>600</tt:Height></tt:Resolution>'
@@ -400,6 +409,8 @@ code, x = call(M, '<trt:SetVideoEncoderConfiguration><trt:Configuration token="V
                   '<trt:ForcePersistence>true</trt:ForcePersistence></trt:SetVideoEncoderConfiguration>')
 cj = api_get()
 check('Керування: регістратор зі списку змінює кадр/с', code == 200 and cj.get('fps') == 5, 'код %s, кадр/с %s, якість %s' % (code, cj.get('fps'), cj.get('quality')))
+code, x = call(D, TIME_REQ % 12)
+check('Керування: регістратор зі списку встановлює час', code == 200 and 'встановити час 1930352532' in api_log(), 'код %s' % code)
 api_cfg('{"onvif_ctl":"","fps":10,"quality":12}')
 # Регістратори без MJPEG (h264_alias, Hikvision): поки ретранслятор живий — H.264 і ПРЯМА адреса ретранслятора; не відповідає — JPEG
 fake = FakeRelay(RP); fake.start()

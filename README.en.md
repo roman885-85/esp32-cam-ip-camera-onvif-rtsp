@@ -69,7 +69,7 @@ Microphone wiring, night lighting, Synology, Hikvision, the bridge and troublesh
 | Product | Directly from the camera | Through the bridge |
 |---|---|---|
 | **Synology Surveillance Station** (DVA1622, DSM 7.4) | ✅ MJPEG up to Full HD, **no audio**: Surveillance Station ignores audio with MJPEG | ✅ H.264 Full HD **with audio** |
-| **Hikvision DS-7116HQHI-K1** | ❌ does not show MJPEG | ✅ H.264 Full HD with audio; tested with the bridge on a Mac, not yet with the bridge on Synology |
+| **Hikvision DS-7116HQHI-K1** | ❌ does not show MJPEG | ✅ H.264 Full HD with audio: picture checked with the bridge on a Mac, stream stability with the bridge on Synology |
 | Other ONVIF recorders | ❔ if they accept MJPEG | ❔ H.264 + G.711 is the most widely supported pair |
 | ffmpeg and software based on it | ✅ | ✅ |
 | VLC | ❔ | ❔ |
@@ -142,7 +142,7 @@ Then open `http://address:8090`, set a password and add the camera. Ports: 8090 
 tools/build.sh             # firmware; needs PlatformIO, which downloads ESP-IDF 5.5 itself
 tools/flash.sh --full      # first flash by cable, with a start-up check
 tools/ota.sh address       # update over the network
-python3 tools/test.py      # all tests without a board: camera (110), bridge (50), updates (21)
+python3 tools/test.py      # all tests without a board: camera (112), bridge (50), updates (21)
 ```
 
 The camera simulator is built from the same code as the firmware: `cd host && sh gen_media.sh && make && build/ipcam-sim`, then open <http://127.0.0.1:8080>.

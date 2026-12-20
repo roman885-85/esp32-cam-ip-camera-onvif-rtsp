@@ -726,6 +726,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) bgT = setTimeout(pause, 10000);
   else if (bg) { bg = false; setPlay(playing); }
 });
+// Пішли зі сторінки: браузер може тримати її «замороженою» для кнопки «Назад» разом із незакритим потоком — 20.12.2026 він 45 с
+// займав одне з 5 місць камери, потрібних і регістраторам. Тому потік закриваємо самі, а після повернення відкриваємо знову.
+addEventListener('pagehide', () => { clearTimeout(bgT); bg = true; setPlay(playing); });
+addEventListener('pageshow', e => { if (e.persisted && bg && !document.hidden) { bg = false; setPlay(playing); } });
 function setPlay(on) {
   playing = on;
   showLive($('#liveImg'), $('#liveVid'), !bg && on && tab === 'live', '/mjpeg');

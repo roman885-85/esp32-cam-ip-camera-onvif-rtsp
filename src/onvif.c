@@ -410,7 +410,9 @@ static void a_SetSystemDateAndTime(ctx_t *x) {
     }
     size_t n;
     const char *u = xml_section(x->req, "UTCDateTime", &n);
-    if (u && !x->c.ntp_on) {
+    // Годинник переставляє лише той, кому дозволено (20.12: Hikvision не зі списку збивав його на ≈2 с при кожному підключенні);
+    // поки час камері ще невідомий (немає NTP), годиться від будь-кого
+    if (u && !x->c.ntp_on && (may_control(x) || !plat_time_synced())) {
         char *s = strndup(u, n);
         char a[8];
         struct tm tm = {0};
