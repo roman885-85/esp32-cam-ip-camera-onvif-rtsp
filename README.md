@@ -1,5 +1,7 @@
 # IP-камера на ESP32-CAM: RTSP, ONVIF, звук, веб-меню
 
+[☕ Пригостити автора кавою](https://ko-fi.com/romanbarakov)
+
 [![Випуск](https://img.shields.io/github/v/release/roman885-85/esp32-cam-ip-camera-onvif-rtsp?label=%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA)](https://github.com/roman885-85/esp32-cam-ip-camera-onvif-rtsp/releases/latest)
 [![Збірка](https://github.com/roman885-85/esp32-cam-ip-camera-onvif-rtsp/actions/workflows/ci.yml/badge.svg)](https://github.com/roman885-85/esp32-cam-ip-camera-onvif-rtsp/actions/workflows/ci.yml)
 [![Ліцензія](https://img.shields.io/badge/%D0%BB%D1%96%D1%86%D0%B5%D0%BD%D0%B7%D1%96%D1%8F-Apache--2.0-blue)](LICENSE)

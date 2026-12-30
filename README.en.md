@@ -1,5 +1,7 @@
 # ESP32-CAM IP camera: RTSP, ONVIF, audio, web UI
 
+[☕ Buy the author a coffee](https://ko-fi.com/romanbarakov)
+
 [![Release](https://img.shields.io/github/v/release/roman885-85/esp32-cam-ip-camera-onvif-rtsp)](https://github.com/roman885-85/esp32-cam-ip-camera-onvif-rtsp/releases/latest)
 [![Build](https://github.com/roman885-85/esp32-cam-ip-camera-onvif-rtsp/actions/workflows/ci.yml/badge.svg)](https://github.com/roman885-85/esp32-cam-ip-camera-onvif-rtsp/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
